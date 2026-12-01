@@ -170,7 +170,9 @@ GITHUB_TOKEN=$(gh auth token) mise bootstrap --force-dotfiles
 Expect these changes on the work Mac:
 
 - Global git ignores take effect for the first time.
-- Twelve Finder, Dock and panel defaults get written.
+- The Finder, Dock and panel defaults that
+  `mise bootstrap macos defaults status` lists as unset get written. The Dock
+  shows up instantly now that auto-hide has no delay.
 - `github:beamtech/hub` and `github:buildkite/buildkite-mcp-server` get
   installed by mise. The old `ubi` install and the 0.9.0 brew cask stay until
   you remove them: `brew uninstall --cask buildkite-mcp-server`.

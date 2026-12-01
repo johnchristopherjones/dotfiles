@@ -67,19 +67,15 @@
 
 # Finder and Dock pick these up only after they relaunch (log out, or `killall Finder Dock`).
 [bootstrap.macos.defaults]
-NSGlobalDomain = { AppleKeyboardUIMode = 2, AppleShowAllExtensions = true, NSNavPanelExpandedStateForSaveMode = true, NSNavPanelExpandedStateForSaveMode2 = true, PMPrintingExpandedStateForPrint = true, PMPrintingExpandedStateForPrint2 = true }
+# Current macOS writes only these key names: ...SaveMode (no 2) and ...ForPrint2 (with 2).
+NSGlobalDomain = { AppleKeyboardUIMode = 2, AppleShowAllExtensions = true, NSNavPanelExpandedStateForSaveMode = true, PMPrintingExpandedStateForPrint2 = true }
 "com.apple.finder" = { FXDefaultSearchScope = "SCcf", FXEnableExtensionChangeWarning = false }
 "com.apple.desktopservices" = { DSDontWriteNetworkStores = true }
 "com.apple.TimeMachine" = { DoNotOfferNewDisksForBackup = true }
 "com.apple.dock" = { "autohide-delay" = 0.0 }
 
 # Expand these Get Info panes without replacing the rest of the dictionary.
-[[bootstrap.macos.defaults_entries]]
-domain = "com.apple.finder"
-key = "FXInfoPanesExpanded"
-path = ["General"]
-value = true
-
+# General opens expanded by default.
 [[bootstrap.macos.defaults_entries]]
 domain = "com.apple.finder"
 key = "FXInfoPanesExpanded"
