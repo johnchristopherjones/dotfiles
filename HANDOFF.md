@@ -153,13 +153,29 @@ Claude Code sessions commit under their own committer name and sign with their
 own keys. Those keys live in the Secure Enclave, so agent commits are easy to
 tell apart from yours and never touch your 1Password keys.
 
-- **Keys:** one Secure Enclave key per GitHub account, made with `sc_auth`.
-  `~/.ssh` holds each key's handle and public key:
+- **Keys:** one Secure Enclave key per GitHub account, on each Mac. These
+  keys can't be exported, so every Mac makes and registers its own; nothing
+  carries over from a backup or migration.
+
+  ```sh
+  sc_auth create-ctk-identity -l claude-signing -k p-256-ne -t none
+  sc_auth create-ctk-identity -l claude-signing-<alias> -k p-256-ne -t none
+  cd ~/.ssh && SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib ssh-keygen -K -N ""
+  ```
+
+  `p-256-ne` makes the key non-exportable. `-t none` lets it sign without a
+  Touch ID prompt, so unattended sessions can commit, even with the screen
+  locked. `ssh-keygen -K` asks for a PIN: press Enter. It writes each key's
+  handle and public key to `~/.ssh`:
   `id_ecdsa_sk_rk_claude-signing{,.pub}` for the default account, and
   `id_ecdsa_sk_rk_claude-signing-<alias>{,.pub}` for each extra one. Add every
   `.pub` to its GitHub account as a **signing** key. GitHub verifies a
   signature only when the committer email is a verified address on the
   account that holds the key.
+
+  `sc_auth` gives each key a certificate that expires after one year. Nobody
+  has checked whether signing stops then, so recreate the keys before that
+  date and put a reminder in the calendar.
 - **`~/.claude/settings.json`:** config passed through `GIT_CONFIG_*` outranks
   every config file, so this include wins over `~/.config/git/local` and its
   `includeIf` identities:
@@ -168,9 +184,15 @@ tell apart from yours and never touch your 1Password keys.
   "env": {
     "GIT_CONFIG_COUNT": "1",
     "GIT_CONFIG_KEY_0": "include.path",
-    "GIT_CONFIG_VALUE_0": "~/.config/git/claude"
+    "GIT_CONFIG_VALUE_0": "~/.config/git/claude",
+    "SSH_SK_PROVIDER": "/usr/lib/ssh-keychain.dylib"
   }
   ```
+
+  `SSH_SK_PROVIDER` points `ssh-keygen` at Apple's Secure Enclave module.
+  Without it, every Claude commit fails to sign. Remove any
+  `GIT_COMMITTER_NAME` or `GIT_COMMITTER_EMAIL` from `env`: they outrank
+  `[committer]` and would put one email on every account's commits.
 
 - **`~/.config/git/claude`:**
 
@@ -186,7 +208,7 @@ tell apart from yours and never touch your 1Password keys.
   format = ssh
 
   [gpg "ssh"]
-  program = /usr/bin/ssh-keygen   # Apple's ssh-keygen signs with Secure Enclave keys
+  program = /usr/bin/ssh-keygen   # replaces op-ssh-sign; needs SSH_SK_PROVIDER
 
   [commit]
   gpgsign = true
