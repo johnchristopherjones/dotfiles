@@ -1,0 +1,176 @@
+# Handoff: migrate the personal Mac to mise bootstrap
+
+Delete this file in the last commit of the migration.
+
+The branch `worktree-mise-bootstrap` replaces Dotbot with `mise bootstrap`
+(see README.md). It was built and tested on the work Mac, but **nothing has been
+applied on any machine yet**. The order is:
+
+1. Personal Mac: apply, then reconcile its differences into this branch.
+2. Work Mac: apply the reconciled branch.
+3. Merge to master, delete this file.
+
+Personal Mac facts: Apple Silicon, user `jcj`, no work profile (so no
+`.miserc.local.toml`). The checkout is probably `~/src/dotfiles`, with Dotbot's
+`~/.dotfiles` link pointing at it. Check that first.
+
+## 1. Before touching anything
+
+- **Run everything from the main checkout, not a worktree.** The links point at
+  whichever checkout runs `mise bootstrap`. If that checkout is removed later,
+  the links are left dangling.
+- Commit or stash local edits in the checkout, then compare it with
+  `origin/master`. Merge any unpushed personal commits into this branch, or
+  bring them over as a list of differences.
+- Check mise: `mise --version` must have `mise bootstrap` (2026.10.x or newer).
+  On mise newer than 2026.11, `[bootstrap.macos.defaults]` may print a
+  deprecation warning in favour of `[bootstrap.settings.macos.defaults]`. The
+  old spelling works until 2028.5.
+- Back up the files that bootstrap replaces with symlinks. `--force-dotfiles`
+  overwrites them:
+
+  ```sh
+  mkdir -p ~/dotfiles-backup
+  cp -p ~/.config/mise/config.toml ~/.config/git/ignore ~/.config/starship.toml ~/dotfiles-backup/ 2>/dev/null
+  ls -la ~/.gitfiles/ 2>/dev/null   # a mailmap here moves to ~/.config/git/mailmap
+  ```
+
+## 2. Switch and preview
+
+```sh
+cd ~/src/dotfiles
+git fetch origin && git switch worktree-mise-bootstrap
+rm -rf dotbot                        # the submodule's working tree is left behind
+mise trust
+mise bootstrap --dry-run --skip packages,tools
+```
+
+If `git switch` refuses because untracked files would be overwritten (a stray
+`mise.toml`, for example), move them aside and retry.
+
+The dry run lists every link, the five Dotbot-era links the post-dotfiles hook
+removes, and the macOS defaults it would write. Any target that is a real
+file (not a link) shows as a conflict. Those are the files to reconcile.
+
+## 3. Reconcile
+
+Compare each item with the branch and change the branch, not the machine.
+
+| What | How to compare | Where differences go |
+|------|----------------|----------------------|
+| Global mise tools | `diff ~/dotfiles-backup/config.toml mise/config.toml` | `mise/config.toml` if wanted everywhere. If personal-only, add a `personal` profile that mirrors `work` (`mise.personal.toml` + `mise/personal.toml`) |
+| Homebrew packages | `mise bootstrap packages status` (repo entries missing here); `brew leaves --installed-on-request` (here but not in the repo) | `mise.macos.toml`, or `mise.work.toml` if work-only |
+| starship | `diff ~/dotfiles-backup/starship.toml starship.toml` | `starship.toml` (the work Mac's copy is in the repo) |
+| Global git ignore | `diff ~/dotfiles-backup/ignore gitfiles/gitignore` | `gitfiles/gitignore`. Keep it to editor/OS junk: broad patterns hide real files in other repos |
+| zsh | `git diff master worktree-mise-bootstrap -- zsh/` after committing step 1's personal edits on master | `zsh/zshrc`, `zsh/zshenv` |
+| macOS defaults | `mise bootstrap macos defaults status` | `mise.macos.toml` |
+
+Then apply in stages:
+
+```sh
+mise bootstrap --skip packages,tools --force-dotfiles
+mise bootstrap --only packages --dry-run     # decide before installing
+mise bootstrap
+```
+
+Open a new terminal and check: prompt (starship), `cd` (zoxide), `ll` (eza),
+`git check-ignore -v --no-index .claude/settings.local.json`, and `bash -i`
+for the same tools.
+
+## 4. Local-only git and SSH setup (template)
+
+None of this belongs in the public repo. `gitconfig` includes
+`~/.config/git/local`, and everything machine- or identity-specific goes
+there. This is the pattern the work Mac uses; fill in the angle-bracket parts.
+Private keys live in 1Password, and `~/.ssh` holds only the public halves.
+
+`~/.config/git/local`: default identity, plus per-account overrides:
+
+```ini
+[user]
+email = <default email>
+signingkey = ssh-ed25519 <public key, copied from 1Password>
+
+[gpg]
+format = ssh
+
+[gpg "ssh"]
+program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+
+[commit]
+gpgsign = true
+
+[github]
+user = <default GitHub username>
+
+[mailmap]
+file = ~/.config/git/mailmap   # only if this machine has one
+
+# Second GitHub account: send its org's SSH URLs through a host alias
+[url "git@github-<alias>:<org>"]
+insteadOf = git@github.com:<org>
+
+# Keep these last so they override the defaults above
+[includeIf "gitdir:~/src/<org-dir>/"]
+path = ~/.config/git/<identity>
+
+[includeIf "hasconfig:remote.*.url:git@github.com:<org>*/**"]
+path = ~/.config/git/<identity>
+```
+
+`~/.config/git/<identity>`: one file per extra account, same keys as the
+default block (`user.email`, `user.signingkey`, `gpg.format`,
+`gpg "ssh".program`, `commit.gpgsign`, `github.user`).
+
+`~/.ssh/config`:
+
+```
+Host github-<alias>
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_<alias>.pub
+  IdentitiesOnly yes
+
+Host github.com
+  IdentityFile ~/.ssh/id_ed25519_<default>.pub
+  IdentitiesOnly yes
+
+Host *
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+```
+
+`IdentityFile` names the **public** key. With `IdentitiesOnly yes`, the
+1Password agent then offers only the matching private key.
+
+Git expands `~` in `include.path`, `includeIf` paths, `mailmap.file`,
+`core.excludesFile` and `core.attributesFile` (tested on git 2.54). A literal
+`~` inside `PATH` is not expanded for most programs.
+
+Check: `ssh -T git@github.com`, `ssh -T git@github-<alias>`, and a signed
+test commit in a repo under each `includeIf` directory
+(`git log --show-signature -1`).
+
+A later option: generate these files with mise dotfiles `mode = "template"`,
+with `[vars]` that prompt for the email and key. The answers stay in mise's
+state directory, never in this repo.
+
+## 5. Then the work Mac
+
+```sh
+cd ~/src/dotfiles                                  # main checkout
+rm mise.toml zsh/init-oh-my-zsh.zsh                # untracked; mise.toml would block the switch
+mv gitfiles/mailmap ~/.config/git/mailmap          # then add [mailmap] to ~/.config/git/local
+git fetch origin && git switch worktree-mise-bootstrap
+rm -rf dotbot
+echo 'env = ["work"]' > .miserc.local.toml
+mise trust && mise bootstrap --dry-run
+GITHUB_TOKEN=$(gh auth token) mise bootstrap --force-dotfiles
+```
+
+Expect these changes on the work Mac:
+
+- Global git ignores take effect for the first time.
+- Twelve Finder, Dock and panel defaults get written.
+- `github:beamtech/hub` and `github:buildkite/buildkite-mcp-server` get
+  installed by mise. The old `ubi` install and the 0.9.0 brew cask stay until
+  you remove them: `brew uninstall --cask buildkite-mcp-server`.

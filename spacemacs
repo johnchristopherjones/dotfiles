@@ -584,8 +584,9 @@ This function is called at the very end of Spacemacs startup, after layer
 configuration.
 Put your configuration code here, except for variables that should be set
 before packages are loaded."
-(setenv "PATH" (concat (getenv "PATH") ":/Users/jcj/.local/bin/"))
-(add-to-list 'exec-path "/Users/jcj/.local/bin/")
+;; Expand ~ here: PATH entries are not tilde-expanded when subprocesses are spawned.
+(setenv "PATH" (concat (getenv "PATH") ":" (expand-file-name "~/.local/bin/")))
+(add-to-list 'exec-path (expand-file-name "~/.local/bin/"))
 ;; From https://github.com/tarsius/keychain-environment
 (defun keychain-refresh-environment ()
   "Set ssh-agent and gpg-agent environment variables.

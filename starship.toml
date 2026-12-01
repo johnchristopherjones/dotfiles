@@ -1,0 +1,14 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+
+[gcloud]
+disabled = true
+
+[docker_context]
+disabled = true
+
+[cmd_duration]
+disabled = false
+
+[python]
+python_binary = ['python3']

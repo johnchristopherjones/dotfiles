@@ -12,6 +12,7 @@
 "~/.config/git/ignore" = "gitfiles/gitignore"
 "~/.config/git/attributes" = "gitfiles/gitattributes"
 "~/.config/mise/config.toml" = "mise/config.toml"
+"~/.config/starship.toml" = "starship.toml"
 "~/.hushlogin" = "hushlogin"
 "~/.spacemacs" = "spacemacs"
 

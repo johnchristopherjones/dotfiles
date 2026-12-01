@@ -2,6 +2,7 @@
 
 [dotfiles]
 "~/.config/mise/conf.d/work.toml" = "mise/work.toml"
+"~/.local/bin/beam-login.nu" = "bin/work/beam-login.nu"
 
 [bootstrap.packages]
 "brew:aws-vault" = "latest"
@@ -16,5 +17,4 @@
 "brew:postgresql@17" = "latest"
 "brew:rbenv" = "latest"
 "brew:sqlfluff" = "latest"
-# Not here: buildkite/buildkite/buildkite-mcp-server. mise needs Ruby 3 to read third-party
-# tap casks and stops the whole packages phase without it; install it with `brew install --cask`.
+# buildkite-mcp-server comes from mise/work.toml: mise needs Ruby 3 to read its tap cask.
