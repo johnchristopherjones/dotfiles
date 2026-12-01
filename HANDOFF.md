@@ -143,8 +143,71 @@ Host *
 1Password agent then offers only the matching private key.
 
 Git expands `~` in `include.path`, `includeIf` paths, `mailmap.file`,
-`core.excludesFile` and `core.attributesFile` (tested on git 2.54). A literal
-`~` inside `PATH` is not expanded for most programs.
+`core.excludesFile`, `core.attributesFile` and an SSH `user.signingkey` path
+(tested on git 2.54). A literal `~` inside `PATH` is not expanded for most
+programs.
+
+### Claude Code commits
+
+Claude Code sessions commit under their own committer name and sign with their
+own keys. Those keys live in the Secure Enclave, so agent commits are easy to
+tell apart from yours and never touch your 1Password keys.
+
+- **Keys:** one Secure Enclave key per GitHub account, made with `sc_auth`.
+  `~/.ssh` holds each key's handle and public key:
+  `id_ecdsa_sk_rk_claude-signing{,.pub}` for the default account, and
+  `id_ecdsa_sk_rk_claude-signing-<alias>{,.pub}` for each extra one. Add every
+  `.pub` to its GitHub account as a **signing** key. GitHub verifies a
+  signature only when the committer email is a verified address on the
+  account that holds the key.
+- **`~/.claude/settings.json`:** config passed through `GIT_CONFIG_*` outranks
+  every config file, so this include wins over `~/.config/git/local` and its
+  `includeIf` identities:
+
+  ```json
+  "env": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "include.path",
+    "GIT_CONFIG_VALUE_0": "~/.config/git/claude"
+  }
+  ```
+
+- **`~/.config/git/claude`:**
+
+  ```ini
+  [user]
+  signingkey = ~/.ssh/id_ecdsa_sk_rk_claude-signing
+
+  [committer]
+  name = Claude (agent)
+  email = <email verified on the default GitHub account>
+
+  [gpg]
+  format = ssh
+
+  [gpg "ssh"]
+  program = /usr/bin/ssh-keygen   # Apple's ssh-keygen signs with Secure Enclave keys
+
+  [commit]
+  gpgsign = true
+
+  # Keep these last so they override the default key above
+  [includeIf "gitdir:~/src/<org-dir>/"]
+  path = ~/.config/git/claude-<alias>
+
+  [includeIf "hasconfig:remote.*.url:git@github.com:<org>*/**"]
+  path = ~/.config/git/claude-<alias>
+  ```
+
+- **`~/.config/git/claude-<alias>`:** only the parts that differ for that
+  account, `user.signingkey = ~/.ssh/id_ecdsa_sk_rk_claude-signing-<alias>`
+  and `committer.email`.
+
+Check: let a Claude Code session make a commit, then confirm that
+`git log -1 --format='%cn'` shows `Claude (agent)` and that GitHub marks the
+pushed commit as Verified. Run `git log --show-signature` locally only after
+you set `gpg.ssh.allowedSignersFile`; without it, git reports every SSH
+signature as unverifiable.
 
 Check: `ssh -T git@github.com`, `ssh -T git@github-<alias>`, and a signed
 test commit in a repo under each `includeIf` directory
