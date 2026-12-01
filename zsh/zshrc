@@ -10,7 +10,6 @@ setopt HIST_IGNORE_SPACE
 
 eval "$(starship init zsh)"
 
-
 # User configuration
 
 alias ls="eza"
@@ -21,7 +20,6 @@ alias tree="eza -T"
 
 autoload zmv
 alias zcp='zmv -C' zln='zmv -L'
-
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
@@ -63,8 +61,6 @@ alias zcp='zmv -C' zln='zmv -L'
 alias e='emacsclient -t'
 alias ec='emacsclient -c'
 
-
-
 export GPG_TTY=$(tty)
 
 # ################################################################################
@@ -75,7 +71,6 @@ export GPG_TTY=$(tty)
 
 eval "$(/opt/homebrew/bin/mise activate zsh)"
 eval "$(/opt/homebrew/bin/mise completion zsh)"
-
 
 # ################################################################################
 # # ASDF
@@ -94,11 +89,6 @@ eval "$(/opt/homebrew/bin/mise completion zsh)"
 eval $(aws-vault --completion-script-zsh)
 
 ################################################################################
-# PDM
-################################################################################
-# source <(pdm --pep582 zsh)
-
-################################################################################
 # Beam CLI
 ################################################################################
 source ~/.beam-cli/alias
@@ -107,26 +97,23 @@ source ~/.zsh/beam/zshrc
 ################################################################################
 ################################################################################
 
-
 # Created by `pipx` on 2022-03-17 15:20:00
 export PATH="$PATH:/Users/jcj/.local/bin"
-
 
 ################################################################################
 # Custom Functions
 ################################################################################
 function join_by {
-	# See https://stackoverflow.com/questions/1527049/how-can-i-join-elements-of-an-array-in-bash
-	local d=${1-} f=${2-}
-	if shift 2; then
-	printf %s "$f" "${@/#/$d}"
-	fi
+    # See https://stackoverflow.com/questions/1527049/how-can-i-join-elements-of-an-array-in-bash
+    local d=${1-} f=${2-}
+    if shift 2; then
+        printf %s "$f" "${@/#/$d}"
+    fi
 
 }
 
-
 # pnpm
-export PNPM_HOME="/Users/jcj/Library/pnpm"
+export PNPM_HOME="/Users/johnjones/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -136,8 +123,9 @@ esac
 eval "$(uv generate-shell-completion zsh)"
 eval "$(uvx --generate-shell-completion zsh)"
 
-fpath+=~/.zfunc; autoload -Uz compinit; compinit
-
+fpath+=~/.zfunc
+autoload -Uz compinit
+compinit
 
 # ################################################################################
 # # fzf
@@ -148,17 +136,9 @@ fpath+=~/.zfunc; autoload -Uz compinit; compinit
 eval "$(fzf --zsh)"
 
 # ################################################################################
-# # zoxide
-# # a smarter cd comamnd
-# # https://github.com/ajeetdsouza/zoxide
-# ################################################################################
-
-eval "$(zoxide init --cmd cd zsh)"
-
-# ################################################################################
 # # MySql 8.0
 # ################################################################################
-export PATH="/opt/homebrew/opt/mysql@8.0/bin:$PATH"
+export PATH="/opt/homebrew/opt/mysql@8.4/bin:$PATH"
 # export CPPFLAGS="$CPPFLAGS -I/opt/homebrew/opt/mysql-client/include"
 # export LDFLAGS="$LDFLAGS -L/opt/homebrew/opt/mysql-client/lib"
 # export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/opt/homebrew/opt/mysql-client/lib/pkgconfig"
@@ -166,3 +146,32 @@ export PATH="/opt/homebrew/opt/mysql@8.0/bin:$PATH"
 # export MYSQLCLIENT_LDFLAGS=$(pkg-config --libs mysqlclient)
 # export MYSQLCLIENT_CFLAGS=$(pkg-config --cflags mysqlclient)
 zstyle ':completion:*' menu select
+
+# Get latest modification date from path
+mdate() {
+    if [[ -d $1 ]]; then
+        find "$1" -type f -exec stat -f "%Sm" -t "%Y-%m-%d %H:%M:%S" {} \; | sort -r | head -1
+    else
+        stat -f "%Sm" -t "%Y-%m-%d %H:%M:%S" "$1"
+    fi
+}
+
+# ################################################################################
+# # zoxide
+# # a smarter cd comamnd
+# # https://github.com/ajeetdsouza/zoxide
+# ################################################################################
+
+export _ZO_DOCTOR=0
+eval "$(zoxide init --cmd cd zsh)"
+
+PATH="/Users/johnjones/perl5/bin${PATH:+:${PATH}}"
+export PATH
+PERL5LIB="/Users/johnjones/perl5/lib/perl5${PERL5LIB:+:${PERL5LIB}}"
+export PERL5LIB
+PERL_LOCAL_LIB_ROOT="/Users/johnjones/perl5${PERL_LOCAL_LIB_ROOT:+:${PERL_LOCAL_LIB_ROOT}}"
+export PERL_LOCAL_LIB_ROOT
+PERL_MB_OPT="--install_base \"/Users/johnjones/perl5\""
+export PERL_MB_OPT
+PERL_MM_OPT="INSTALL_BASE=/Users/johnjones/perl5"
+export PERL_MM_OPT

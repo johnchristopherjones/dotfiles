@@ -1,4 +1,9 @@
 ################################################################################
-# PDM
+# RTK
+# https://github.com/rtk-ai
 ################################################################################
-#source <(/usr/bin/env pdm --pep582 zsh)
+# disable telemetry 
+export RTK_TELEMETRY_DISABLED=1
+
+# uv
+export PATH="/Users/johnjones/.local/bin:$PATH"

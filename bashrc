@@ -7,11 +7,6 @@
 # anything or bad things will happen !
 #
 
-# Default editor
-if [[ -z "$EDITOR" ]]; then
-    export EDITOR="/usr/local/bin/atom --wait"
-fi
-
 # Path - Python
 PATH=${PATH}:$HOME/Library/Python/2.7/bin
 # Path - Google Storage

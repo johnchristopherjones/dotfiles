@@ -5,6 +5,8 @@ path = ~/.config/git/local
 
 [push]
 default = simple
+	autoSetupRemote = true
+	useForceIfIncludes = true
 
 [color]
 status = auto
@@ -14,6 +16,8 @@ branch = auto
 [merge]
 	conflictstyle = diff3
 #	ff = only
+[merge]
+conflictStyle = zdiff3
 
 [alias]
 # Extensions -- use `git ignore list` to see standard .gitignore starters
@@ -64,7 +68,15 @@ attributesfile = ~/.gitfiles/gitattributes
 editor = emacsclient -t
 excludesfile = /Users/jcj/.gitfiles/gitignore
 quotepath = false
-	pager = diff-so-fancy | less --tabs=4 -RFX
+# pager = diff-so-fancy | less --tabs=4 -RFX
+pager = delta
+
+[interactive]
+diffFilter = delta --color-only
+
+[delta]
+navigate = true  # use n and N to move between diff sections
+dark = true      # or light = true, or omit for auto-detection
 
 [diff "odf"]
 textconv = odf2txt --break-sentences
@@ -85,9 +97,9 @@ prompt = false
 # [man "catman"]
 # cmd = man -P cat
 
-[pager]
-diff = diff-so-fancy | less --tabs=4 -RFX
-show = diff-so-fancy | less --tabs=4 -RFX
+# [pager]
+# diff = diff-so-fancy | less --tabs=4 -RFX
+# show = diff-so-fancy | less --tabs=4 -RFX
 
 [log]
 	date = iso
@@ -127,10 +139,12 @@ show = diff-so-fancy | less --tabs=4 -RFX
 	name = DVC merge driver
 	driver = dvc git-hook merge-driver --ancestor %O --our %A --their %B
 [credential "https://github.com"]
-	helper = 
+	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [rebase]
 	updateRefs = true
+[user]
+	name = John Christopher Jones

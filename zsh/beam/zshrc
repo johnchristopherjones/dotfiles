@@ -1,4 +1,3 @@
-
 ################################################################################
 # MySQL Client
 ################################################################################
@@ -22,46 +21,43 @@ alias dl='hub ecr docker-login'
 ################################################################################
 # checkout develop and get latest on every repo in ~/src/beam
 ################################################################################
-function beam-pull () {
-    for dir in accounting-server authentication-server beam-api beam-frontend js-frontend quotes-server underwriting-server services-dashboard
-    # for dir in ~/src/beam/
-    do
-		echo "\nUpdating: $dir\n"
-        pushd $HOME/src/beam/$dir > /dev/null
+function beam-pull() {
+    for dir in accounting-server authentication-server beam-api beam-frontend js-frontend quotes-server underwriting-server services-dashboard; do # for dir in ~/src/beam/
+        echo "\nUpdating: $dir\n"
+        pushd $HOME/src/beam/$dir >/dev/null
         git switch develop
-		if ! git pull; then
-			echo "\nUpdate failed at: $dir\n"
-			popd
-			return 1
-		fi
-		popd > /dev/null
+        if ! git pull; then
+            echo "\nUpdate failed at: $dir\n"
+            popd
+            return 1
+        fi
+        popd >/dev/null
     done
 }
 
 ################################################################################
 # Open BuildKite for the current repo
 ################################################################################
-function beam-bk () {
-	base_url='https://buildkite.com/beam-dental'
-	current_dir=${PWD##*/}
-	branch=$(git branch --show-current)
-	if [ -z "$branch" ]
-	then
-		echo 'No branch set.'
-		exit 1
-	fi
-	encoded_branch=$(python -c "import sys, urllib as ul; print ul.quote_plus(sys.argv[1])" "$branch")
-	url="$base_url/$current_dir/builds?branch=$encoded_branch"
-	echo "Opening Buildkite for: \n Repo: $current_dir\n branch: $branch"
-	open "$url"
+function beam-bk() {
+    base_url='https://buildkite.com/beam-dental'
+    current_dir=${PWD##*/}
+    branch=$(git branch --show-current)
+    if [ -z "$branch" ]; then
+        echo 'No branch set.'
+        exit 1
+    fi
+    encoded_branch=$(python -c "import sys, urllib as ul; print ul.quote_plus(sys.argv[1])" "$branch")
+    url="$base_url/$current_dir/builds?branch=$encoded_branch"
+    echo "Opening Buildkite for: \n Repo: $current_dir\n branch: $branch"
+    open "$url"
 }
 
 ################################################################################
 # Configure gem bundle auth
 ################################################################################
 function beam-bundle-auth() {
-	bundle config set --global rubygems.pkg.github.com $(op item get github.com --fields=github-id,beam-ruby-repos | sed 's/,/:/g')
-	printf "If 'bundle install' still doesn't work, check if beam-ruby-repos is expired: https://github.com/settings/tokens"
+    bundle config set --global rubygems.pkg.github.com $(op item get github.com --fields=github-id,beam-rubygems-2026 --reveal | sed 's/,/:/g')
+    printf "If 'bundle install' still doesn't work, check if beam-ruby-repos is expired: https://github.com/settings/tokens"
 }
 
 ################################################################################
@@ -74,7 +70,6 @@ alias hdu="hub dev up"
 alias hduc="hub dev up core"
 alias hdu-nodeps="hub dev up --no-deps"
 alias hdsrv="hub dev services"
-
 
 # Switch DBs to BBS or HIG
 alias to_hig='cd ~/src/beam/quotes-server;scripts/db_switch quotes_server_dev_hig;cd ~/src/beam/beam-api; scripts/db_switch beam_api_dev_hig'
