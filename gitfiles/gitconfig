@@ -1,6 +1,4 @@
 [include]
-# For username / creds / etc
-# http://stackoverflow.com/questions/8505335/hiding-github-token-in-gitconfig
 path = ~/.config/git/local
 
 [push]
