@@ -1,0 +1,93 @@
+# macOS-only bootstrap; loads automatically on macOS (auto_env in .miserc.toml).
+# Work-only packages live in mise.work.toml.
+
+[bootstrap.packages]
+"brew:bat" = "latest"
+"brew:cmake" = "latest"
+"brew:coreutils" = "latest"
+"brew:d12frosted/emacs-plus/emacs-plus@32" = "latest"
+"brew:duckdb" = "latest"
+"brew:dust" = "latest"
+"brew:eza" = "latest"
+"brew:fd" = "latest"
+"brew:findutils" = "latest"
+"brew:gh" = "latest"
+"brew:git" = "latest"
+"brew:git-delta" = "latest"
+"brew:git-filter-repo" = "latest"
+"brew:gitui" = "latest"
+"brew:glow" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:gnu-tar" = "latest"
+"brew:gnupg" = "latest"
+"brew:graphviz" = "latest"
+"brew:grep" = "latest"
+"brew:herdr" = "latest"
+"brew:htop" = "latest"
+"brew:httpie" = "latest"
+"brew:hyperfine" = "latest"
+"brew:imagemagick@6" = "latest"
+"brew:jq" = "latest"
+"brew:librespot" = "latest"
+"brew:make" = "latest"
+"brew:mise" = "latest"
+"brew:ncspot" = "latest"
+"brew:nushell" = "latest"
+"brew:oxipng" = "latest"
+"brew:parquet-cli" = "latest"
+"brew:pdftk-java" = "latest"
+"brew:pngquant" = "latest"
+"brew:pv" = "latest"
+"brew:ripgrep-all" = "latest"
+"brew:rtk" = "latest"
+"brew:starship" = "latest"
+"brew:svu" = "latest"
+"brew:tectonic" = "latest"
+"brew:terminal-notifier" = "latest"
+"brew:tig" = "latest"
+"brew:tldr" = "latest"
+"brew:tmux" = "latest"
+"brew:usage" = "latest"
+"brew:xcodegen" = "latest"
+"brew:xh" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:1password-cli" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:figma" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:insomnia" = "latest"
+"brew-cask:iterm2" = "latest"
+"brew-cask:keyboard-maestro" = "latest"
+"brew-cask:obsidian" = "latest"
+"brew-cask:raycast" = "latest"
+"brew-cask:spotify" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:zed" = "latest"
+"brew-cask:zed-delta" = "latest"
+
+# Finder and Dock pick these up only after they relaunch (log out, or `killall Finder Dock`).
+[bootstrap.macos.defaults]
+NSGlobalDomain = { AppleKeyboardUIMode = 2, AppleShowAllExtensions = true, NSNavPanelExpandedStateForSaveMode = true, NSNavPanelExpandedStateForSaveMode2 = true, PMPrintingExpandedStateForPrint = true, PMPrintingExpandedStateForPrint2 = true }
+"com.apple.finder" = { FXDefaultSearchScope = "SCcf", FXEnableExtensionChangeWarning = false }
+"com.apple.desktopservices" = { DSDontWriteNetworkStores = true }
+"com.apple.TimeMachine" = { DoNotOfferNewDisksForBackup = true }
+"com.apple.dock" = { "autohide-delay" = 0.0 }
+
+# Expand these Get Info panes without replacing the rest of the dictionary.
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.finder"
+key = "FXInfoPanesExpanded"
+path = ["General"]
+value = true
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.finder"
+key = "FXInfoPanesExpanded"
+path = ["OpenWith"]
+value = true
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.finder"
+key = "FXInfoPanesExpanded"
+path = ["Privileges"]
+value = true

@@ -4,19 +4,16 @@
 # uses custom script 'pdf2tif' to generate the tif files,
 # generates them at 300x300 dpi.
 # drops them in our current directory
-# then runs $progdir/tesseract on them, deleting the .raw
+# then runs tesseract on them, deleting the .raw
 # and .map files that tesseract drops.
 
 pdf2tif $1
-
-# edit this to point to wherever you've got your tesseract binary
-progdir=/usr/local/bin/
 
 for j in *.tif
 
 do
 x=`basename $j .tif`
-${progdir}/tesseract ${j} ${x}
+tesseract ${j} ${x}
 rm ${x}.raw
 rm ${x}.map
 #un-comment next line if you want to remove the .tif files when done.

@@ -1,0 +1,12 @@
+# Work-only global tools, linked to ~/.config/mise/conf.d/work.toml by mise.work.toml.
+[tools]
+"ubi:beamtech/hub" = "latest"
+awscli = { version = "2", symlink_bins = true }
+gcloud = "latest"
+kubectl = "latest"
+helm = "3.13.0"
+terraform = "latest"
+terragrunt = "latest"
+sops = "latest"
+node = "20.10.0"
+pnpm = "latest"

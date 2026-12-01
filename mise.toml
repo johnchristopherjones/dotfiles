@@ -1,0 +1,25 @@
+# Bootstrap for every machine. Run `mise bootstrap` from this directory.
+# mise.macos.toml (packages, defaults) loads on macOS via auto_env in .miserc.toml;
+# mise.work.toml loads where .miserc.local.toml sets env = ["work"].
+
+[dotfiles]
+"~/.dotfiles" = { source = ".", mode = "symlink" }
+"~/.bashrc" = "bashrc"
+"~/.zshrc" = "zsh/zshrc"
+"~/.zshenv" = "zsh/zshenv"
+"~/.zsh" = { source = "zsh", mode = "symlink" }
+"~/.gitconfig" = "gitfiles/gitconfig"
+"~/.config/git/ignore" = "gitfiles/gitignore"
+"~/.config/git/attributes" = "gitfiles/gitattributes"
+"~/.config/mise/config.toml" = "mise/config.toml"
+"~/.hushlogin" = "hushlogin"
+"~/.spacemacs" = "spacemacs"
+
+[bootstrap.hooks]
+# Remove Dotbot-era links into this repo that nothing deploys now. Delete once every machine has bootstrapped.
+post-dotfiles = '''
+for f in ~/.gitignore ~/.gitattributes ~/.gitfiles ~/.screenrc ~/.default-python-packages; do
+  [ -L "$f" ] && case "$(readlink "$f")" in *dotfiles*) rm "$f" ;; esac
+done
+true
+'''

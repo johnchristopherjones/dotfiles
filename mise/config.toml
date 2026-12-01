@@ -1,0 +1,33 @@
+# Global mise config, linked to ~/.config/mise/config.toml. Work-only tools: mise/work.toml.
+[tools]
+python = "3.14"
+uv = "latest"
+pdm = "latest"
+rye = "latest"
+java = "openjdk-19"
+go = "1.25.6"
+julia = "1.10.3"
+clojure = "latest"
+babashka = "latest"
+pkl = "latest"
+nushell = "0.117.0"
+httpie-go = "latest"
+xh = "latest"
+hurl = "latest"
+age = "latest"
+dotenv-linter = "latest"
+pre-commit = "latest"
+shfmt = "latest"
+zoxide = "latest"
+fzf = "latest"
+usage = "latest"
+container = { version = "latest", os = ["macos"] }
+# Homebrew installs these on macOS (mise.macos.toml); shell and git config expect them everywhere.
+starship = { version = "latest", os = ["linux"] }
+eza = { version = "latest", os = ["linux"] }
+delta = { version = "latest", os = ["linux"] }
+gh = { version = "latest", os = ["linux"] }
+
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = ["ruby"]

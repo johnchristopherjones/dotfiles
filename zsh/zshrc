@@ -6,17 +6,23 @@ select-word-style normal
 
 setopt HIST_IGNORE_SPACE
 
-#source ~/.zsh/init-oh-my-zsh.zsh
+# mise first: on Linux it provides starship, eza, fzf and zoxide below.
+if (( $+commands[mise] )); then
+    eval "$(mise activate zsh)"
+    eval "$(mise completion zsh)"
+fi
 
-eval "$(starship init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # User configuration
 
-alias ls="eza"
-alias ll="eza -l"
-alias la="eza -a"
-alias lla="eza -la"
-alias tree="eza -T"
+if (( $+commands[eza] )); then
+    alias ls="eza"
+    alias ll="eza -l"
+    alias la="eza -a"
+    alias lla="eza -la"
+    alias tree="eza -T"
+fi
 
 autoload zmv
 alias zcp='zmv -C' zln='zmv -L'
@@ -63,42 +69,18 @@ alias ec='emacsclient -c'
 
 export GPG_TTY=$(tty)
 
-# ################################################################################
-# # mise-en-place (mise) formerly RTX, an ASDF clone
-# ################################################################################
-# export PATH="$HOME/.local/share/mise/shims:$PATH"
-# mise activate --shims
-
-eval "$(/opt/homebrew/bin/mise activate zsh)"
-eval "$(/opt/homebrew/bin/mise completion zsh)"
-
-# ################################################################################
-# # ASDF
-# ################################################################################
-# ARCH=$(uname -m)
-
-# if [ $ARCH = 'arm64' ]; then
-#     . /opt/homebrew/opt/asdf/libexec/asdf.sh
-# elif [ $ARCH = 'x86_64' ]; then
-#     . /usr/local/opt/asdf/libexec/asdf.sh
-# fi
-
 ################################################################################
 # AWS Vault
 ################################################################################
-eval $(aws-vault --completion-script-zsh)
+(( $+commands[aws-vault] )) && eval "$(aws-vault --completion-script-zsh)"
 
 ################################################################################
-# Beam CLI
+# Beam CLI (work machines only)
 ################################################################################
-source ~/.beam-cli/alias
-source ~/.zsh/beam/zshrc
-
-################################################################################
-################################################################################
-
-# Created by `pipx` on 2022-03-17 15:20:00
-export PATH="$PATH:/Users/jcj/.local/bin"
+if [[ -r ~/.beam-cli/alias ]]; then
+    source ~/.beam-cli/alias
+    source ~/.zsh/beam/zshrc
+fi
 
 ################################################################################
 # Custom Functions
@@ -113,15 +95,17 @@ function join_by {
 }
 
 # pnpm
-export PNPM_HOME="/Users/johnjones/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
 
-eval "$(uv generate-shell-completion zsh)"
-eval "$(uvx --generate-shell-completion zsh)"
+if (( $+commands[uv] )); then
+    eval "$(uv generate-shell-completion zsh)"
+    eval "$(uvx --generate-shell-completion zsh)"
+fi
 
 fpath+=~/.zfunc
 autoload -Uz compinit
@@ -133,7 +117,7 @@ compinit
 # # https://github.com/junegunn/fzf
 # ################################################################################
 
-eval "$(fzf --zsh)"
+(( $+commands[fzf] )) && eval "$(fzf --zsh)"
 
 # ################################################################################
 # # MySql 8.0
@@ -163,15 +147,15 @@ mdate() {
 # ################################################################################
 
 export _ZO_DOCTOR=0
-eval "$(zoxide init --cmd cd zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 
-PATH="/Users/johnjones/perl5/bin${PATH:+:${PATH}}"
+PATH="$HOME/perl5/bin${PATH:+:${PATH}}"
 export PATH
-PERL5LIB="/Users/johnjones/perl5/lib/perl5${PERL5LIB:+:${PERL5LIB}}"
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:${PERL5LIB}}"
 export PERL5LIB
-PERL_LOCAL_LIB_ROOT="/Users/johnjones/perl5${PERL_LOCAL_LIB_ROOT:+:${PERL_LOCAL_LIB_ROOT}}"
+PERL_LOCAL_LIB_ROOT="$HOME/perl5${PERL_LOCAL_LIB_ROOT:+:${PERL_LOCAL_LIB_ROOT}}"
 export PERL_LOCAL_LIB_ROOT
-PERL_MB_OPT="--install_base \"/Users/johnjones/perl5\""
+PERL_MB_OPT="--install_base \"$HOME/perl5\""
 export PERL_MB_OPT
-PERL_MM_OPT="INSTALL_BASE=/Users/johnjones/perl5"
+PERL_MM_OPT="INSTALL_BASE=$HOME/perl5"
 export PERL_MM_OPT

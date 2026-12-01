@@ -2,8 +2,8 @@
 # RTK
 # https://github.com/rtk-ai
 ################################################################################
-# disable telemetry 
+# disable telemetry
 export RTK_TELEMETRY_DISABLED=1
 
-# uv
-export PATH="/Users/johnjones/.local/bin:$PATH"
+# uv and mise.run installs, then this repo's scripts
+export PATH="$HOME/.dotfiles/bin:$HOME/.local/bin:$PATH"

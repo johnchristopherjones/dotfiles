@@ -1,0 +1,20 @@
+# Work (Beam) machines only. Enable per machine with `env = ["work"]` in .miserc.local.toml.
+
+[dotfiles]
+"~/.config/mise/conf.d/work.toml" = "mise/work.toml"
+
+[bootstrap.packages]
+"brew:aws-vault" = "latest"
+"brew:dekit" = "latest"
+"brew:docker-compose" = "latest"
+"brew:jira-cli" = "latest"
+"brew:k6" = "latest"
+"brew:mysql-client" = "latest"
+"brew:mysql@8.4" = "latest"
+"brew:nginx" = "latest"
+"brew:pgloader" = "latest"
+"brew:postgresql@17" = "latest"
+"brew:rbenv" = "latest"
+"brew:sqlfluff" = "latest"
+# Not here: buildkite/buildkite/buildkite-mcp-server. mise needs Ruby 3 to read third-party
+# tap casks and stops the whole packages phase without it; install it with `brew install --cask`.

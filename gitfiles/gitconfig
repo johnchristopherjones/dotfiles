@@ -64,9 +64,8 @@ pr-clean = "!git for-each-ref refs/heads/pr/* --format='%(refname)' | while read
 
 [core]
 autocrlf = false
-attributesfile = ~/.gitfiles/gitattributes
+# attributes and excludes come from git's defaults, ~/.config/git/{attributes,ignore}
 editor = emacsclient -t
-excludesfile = /Users/jcj/.gitfiles/gitignore
 quotepath = false
 # pager = diff-so-fancy | less --tabs=4 -RFX
 pager = delta
@@ -133,17 +132,15 @@ prompt = false
 	first-run = false
 [init]
 	defaultBranch = main
-[mailmap]
-	file = /Users/jcj/.gitfiles/mailmap
 [merge "dvc"]
 	name = DVC merge driver
 	driver = dvc git-hook merge-driver --ancestor %O --our %A --their %B
 [credential "https://github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [rebase]
 	updateRefs = true
 [user]

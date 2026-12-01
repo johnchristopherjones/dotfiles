@@ -1,46 +1,56 @@
 # johnchristopherjones' dotfiles
 
-This is a collection of the [dotfiles](http://dotfiles.github.io/) that I use to
-set up a system just the way I like it.
+The [dotfiles](http://dotfiles.github.io/) I use to set up a machine the way I
+like it. [mise bootstrap](https://mise.jdx.dev/bootstrap.html) links them into
+place and installs packages, tools, and macOS defaults. They work on macOS and
+Linux.
 
-This repo uses [Dotbot](https://github.com/anishathalye/dotbot) to handle
-the installation and management of the dotfiles symlinks.
+## Layout
 
-Whilst used primarily used on OS X, these dotfiles should also work on a Linux-based
-system. Maybe.
+| File | What it sets up |
+|------|-----------------|
+| `mise.toml` | Dotfile symlinks for every machine |
+| `mise.macos.toml` | Homebrew packages and macOS defaults; loads on macOS only |
+| `mise.work.toml` | Work-only packages and tools; loads where `.miserc.local.toml` sets `env = ["work"]` |
+| `mise/config.toml` | Global mise tools, linked to `~/.config/mise/config.toml` |
+| `mise/work.toml` | Work-only global tools, linked to `~/.config/mise/conf.d/work.toml` |
 
-I customize on top of these configs with a private `dotfiles_local` repository,
-which I install in parallel with this one.
-You'll find guarded includes for various `*_local` files within.
-This top-secret repo contains some personal credentials and has branches for
-customizing my dotfiles for machines that need special jiggery-pokery.
+Files without a leading dot are the dotfiles themselves; `mise.toml` says where
+each one goes. Run `mise bootstrap` from the repo directory: `mise -C` does not
+read `.miserc` files, so the macOS and work files would not load.
 
-### Naming Convention
+## New machine
 
-All of the files *without* dots at the start are the actual dotfiles this
-repository was created to handle. The dots are correctly prefixed to the names
-by Dotbot when they are linked into place.
-
-The files *with* dots at the start of their names are used in the installation of
-the dotfiles and the management of the repository.
-
-## Installation
-
-To install these dotfiles on your system, simply:
-
-```
-$ git clone https://github.com/johnchristopherjones/dotfiles.git
-$ ./dotfiles/install
+```sh
+curl https://mise.run | sh
+git clone https://github.com/johnchristopherjones/dotfiles.git ~/src/dotfiles
+cd ~/src/dotfiles
+echo 'env = ["work"]' > .miserc.local.toml   # work machines only
+~/.local/bin/mise trust
+~/.local/bin/mise bootstrap --dry-run         # preview
+~/.local/bin/mise bootstrap
 ```
 
-This will create a symlink in the correct place in your home directory to each
-dotfile. The install script is idempotent - running it multiple times won't
-cause any issues; it will just update the git submodules.
+`mise bootstrap` stops if a file already exists where it wants a symlink.
+Move the file aside, or pass `--force-dotfiles` to replace it.
 
-Note that all private data is stored in a separate, private, `dotfiles_local`
-repository, as demonstrated by [Anish].  If you try to use my dotfiles you'll
-probably want to do something similar.
-[Anish]: https://github.com/anishathalye/dotfiles-local
+## Day to day
+
+```sh
+cd ~/src/dotfiles
+mise bootstrap status            # what differs from the config
+mise bootstrap                   # apply everything
+mise bootstrap --only dotfiles   # just the links
+mise use -g <tool>               # edits mise/config.toml through the symlink
+```
+
+## Machine-local settings
+
+These stay out of this public repo:
+
+- `~/.config/git/local`: git identity, signing, mailmap, and anything else
+  per machine. `gitconfig` includes it.
+- `.miserc.local.toml`: which mise environments this machine loads.
 
 ## Credits
 
