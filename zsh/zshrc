@@ -1,3 +1,6 @@
+# Once, before anything below calls compdef. A second compinit drops the
+# compdef registrations made before it.
+fpath+=~/.zfunc
 autoload -Uz compinit
 compinit
 
@@ -100,10 +103,6 @@ if (( $+commands[uv] )); then
     eval "$(uv generate-shell-completion zsh)"
     eval "$(uvx --generate-shell-completion zsh)"
 fi
-
-fpath+=~/.zfunc
-autoload -Uz compinit
-compinit
 
 # ################################################################################
 # # fzf
