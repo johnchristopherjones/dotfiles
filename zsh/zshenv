@@ -5,5 +5,8 @@
 # disable telemetry
 export RTK_TELEMETRY_DISABLED=1
 
+# Keep only the first copy of each PATH entry: zprofile adds some of these again.
+typeset -U path PATH
+
 # uv and mise.run installs, then this repo's scripts
 export PATH="$HOME/.dotfiles/bin:$HOME/.local/bin:$PATH"

@@ -31,7 +31,7 @@ Personal Mac facts: Apple Silicon, user `jcj`, no work profile (so no
 
   ```sh
   mkdir -p ~/dotfiles-backup
-  cp -p ~/.config/mise/config.toml ~/.config/git/ignore ~/.config/starship.toml ~/dotfiles-backup/ 2>/dev/null
+  cp -p ~/.config/mise/config.toml ~/.config/git/ignore ~/.config/starship.toml ~/.zprofile ~/dotfiles-backup/ 2>/dev/null
   ls -la ~/.gitfiles/ 2>/dev/null   # a mailmap here moves to ~/.config/git/mailmap
   ```
 
@@ -62,7 +62,7 @@ Compare each item with the branch and change the branch, not the machine.
 | Homebrew packages | `mise bootstrap packages status` (repo entries missing here); `brew leaves --installed-on-request` (here but not in the repo) | `mise.macos.toml`, or `mise.work.toml` if work-only |
 | starship | `diff ~/dotfiles-backup/starship.toml starship.toml` | `starship.toml` (the work Mac's copy is in the repo) |
 | Global git ignore | `diff ~/dotfiles-backup/ignore gitfiles/gitignore` | `gitfiles/gitignore`. Keep it to editor/OS junk: broad patterns hide real files in other repos |
-| zsh | `git diff master worktree-mise-bootstrap -- zsh/` after committing step 1's personal edits on master | `zsh/zshrc`, `zsh/zshenv` |
+| zsh | `git diff master worktree-mise-bootstrap -- zsh/` after committing step 1's personal edits on master. `diff ~/dotfiles-backup/.zprofile zsh/zprofile`: the Homebrew installer's `brew shellenv` line is already in the repo's copy | `zsh/zprofile` (login PATH), `zsh/zshrc`, `zsh/zshenv` |
 | macOS defaults | `mise bootstrap macos defaults status` | `mise.macos.toml` |
 
 Then apply in stages:
@@ -75,7 +75,19 @@ mise bootstrap
 
 Open a new terminal and check: prompt (starship), `cd` (zoxide), `ll` (eza),
 `git check-ignore -v --no-index .claude/settings.local.json`, and `bash -i`
-for the same tools.
+for the same tools. `whence -p git` must show `/opt/homebrew/bin/git`, and
+`zsh -lc 'whence -p python'` a path under `~/.local/share/mise/shims`.
+
+VS Code settings are not in the repo. Add these to its `settings.json` so that
+tasks and debug sessions start a login shell (and with it the mise shims), and
+Python follows the global mise version:
+
+```json
+"terminal.integrated.automationProfile.osx": { "path": "/bin/zsh", "args": ["--login"] },
+"python.defaultInterpreterPath": "/Users/jcj/.local/share/mise/shims/python",
+```
+
+Then quit VS Code with ⌘Q. It reads the shell environment only when it starts.
 
 ## 4. Local-only git and SSH setup (template)
 
@@ -255,6 +267,12 @@ GITHUB_TOKEN=$(gh auth token) mise bootstrap --force-dotfiles
 Expect these changes on the work Mac:
 
 - Global git ignores take effect for the first time.
+- `~/.zprofile` is new. Homebrew's `git` replaces Apple's `/usr/bin/git` in
+  every shell, and login shells that skip `zshrc` (VS Code tasks) get mise
+  tools through the shims. Make the VS Code settings change from section 3
+  if it isn't there yet.
+- `zshrc` no longer sets up `~/perl5` (local::lib). Its `bin` is empty; its
+  modules are for Perl 5.34.1.
 - The Finder, Dock and panel defaults that
   `mise bootstrap macos defaults status` lists as unset get written. The Dock
   shows up instantly now that auto-hide has no delay.

@@ -1,0 +1,10 @@
+# Login shells. On macOS, /etc/zprofile runs path_helper before this file, and
+# that moves zshenv's PATH entries behind /usr/bin. Put them back in front here.
+
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
+
+export PNPM_HOME="$HOME/Library/pnpm"
+path=(~/.dotfiles/bin ~/.local/bin $PNPM_HOME /opt/homebrew/opt/mysql@8.4/bin $path)
+
+# Last, so the shims come first: login shells that skip zshrc (IDE tasks) get mise tools too.
+(( $+commands[mise] )) && eval "$(mise activate zsh --shims)"

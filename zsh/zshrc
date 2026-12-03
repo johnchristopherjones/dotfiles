@@ -7,7 +7,9 @@ select-word-style normal
 setopt HIST_IGNORE_SPACE
 
 # mise first: on Linux it provides starship, eza, fzf and zoxide below.
-if (( $+commands[mise] )); then
+# Skipped while VS Code reads the environment, so VS Code keeps zprofile's
+# shims, which pick each project's versions.
+if (( $+commands[mise] )) && [[ -z $VSCODE_RESOLVING_ENVIRONMENT ]]; then
     eval "$(mise activate zsh)"
     eval "$(mise completion zsh)"
 fi
@@ -94,14 +96,6 @@ function join_by {
 
 }
 
-# pnpm
-export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
-
 if (( $+commands[uv] )); then
     eval "$(uv generate-shell-completion zsh)"
     eval "$(uvx --generate-shell-completion zsh)"
@@ -122,7 +116,6 @@ compinit
 # ################################################################################
 # # MySql 8.0
 # ################################################################################
-export PATH="/opt/homebrew/opt/mysql@8.4/bin:$PATH"
 # export CPPFLAGS="$CPPFLAGS -I/opt/homebrew/opt/mysql-client/include"
 # export LDFLAGS="$LDFLAGS -L/opt/homebrew/opt/mysql-client/lib"
 # export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/opt/homebrew/opt/mysql-client/lib/pkgconfig"
@@ -148,14 +141,3 @@ mdate() {
 
 export _ZO_DOCTOR=0
 (( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
-
-PATH="$HOME/perl5/bin${PATH:+:${PATH}}"
-export PATH
-PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:${PERL5LIB}}"
-export PERL5LIB
-PERL_LOCAL_LIB_ROOT="$HOME/perl5${PERL_LOCAL_LIB_ROOT:+:${PERL_LOCAL_LIB_ROOT}}"
-export PERL_LOCAL_LIB_ROOT
-PERL_MB_OPT="--install_base \"$HOME/perl5\""
-export PERL_MB_OPT
-PERL_MM_OPT="INSTALL_BASE=$HOME/perl5"
-export PERL_MM_OPT
