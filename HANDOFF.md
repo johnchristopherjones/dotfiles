@@ -256,6 +256,7 @@ state directory, never in this repo.
 ```sh
 cd ~/src/dotfiles                                  # main checkout
 rm mise.toml zsh/init-oh-my-zsh.zsh                # untracked; mise.toml would block the switch
+git restore zsh/zshrc                              # uncommitted compinit fix; the branch has it
 mv gitfiles/mailmap ~/.config/git/mailmap          # then add [mailmap] to ~/.config/git/local
 git fetch origin && git switch worktree-mise-bootstrap
 rm -rf dotbot
