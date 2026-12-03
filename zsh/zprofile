@@ -7,4 +7,5 @@ export PNPM_HOME="$HOME/Library/pnpm"
 path=(~/.dotfiles/bin ~/.local/bin $PNPM_HOME /opt/homebrew/opt/mysql@8.4/bin $path)
 
 # Last, so the shims come first: login shells that skip zshrc (IDE tasks) get mise tools too.
-(( $+commands[mise] )) && eval "$(mise activate zsh --shims)"
+# This is all `mise activate zsh --shims` prints; writing it here saves a 14 ms spawn.
+path=(${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims $path)

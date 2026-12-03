@@ -1,6 +1,27 @@
-# Once, before anything below calls compdef. A second compinit drops the
-# compdef registrations made before it.
-fpath+=~/.zfunc
+# mise first: on Linux it provides starship, eza, fzf and zoxide below.
+# Skipped while VS Code reads the environment, so VS Code keeps zprofile's
+# shims, which pick each project's versions.
+if (( $+commands[mise] )) && [[ -z $VSCODE_RESOLVING_ENVIRONMENT ]]; then
+    eval "$(mise activate zsh)"
+fi
+
+# Completion scripts that tools print, cached on fpath: generating uv's at every
+# start took ~80 ms. An entry is rebuilt when the tool's binary path changes.
+zcomp=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions
+[[ -d $zcomp ]] || mkdir -p $zcomp
+zcomp_cache() {  # zcomp_cache <tool> <command that prints its zsh completion>
+    local bin=${commands[$1]:A} stamp
+    [[ -n $bin && ${commands[$1]} != */mise/shims/* ]] || return 0
+    read -r stamp 2>/dev/null < $zcomp/.$1
+    [[ -s $zcomp/_$1 && $stamp == $bin ]] || { "${@:2}" >| $zcomp/_$1 && print -r -- $bin >| $zcomp/.$1 }
+}
+zcomp_cache mise mise completion zsh
+zcomp_cache uv uv generate-shell-completion zsh
+zcomp_cache uvx uvx --generate-shell-completion zsh
+fpath=($zcomp ~/.zfunc $fpath)
+
+# Once, after fpath is complete and before anything below calls compdef.
+# A second compinit drops the compdef registrations made before it.
 autoload -Uz compinit
 compinit
 
@@ -8,14 +29,6 @@ autoload -U select-word-style
 select-word-style normal
 
 setopt HIST_IGNORE_SPACE
-
-# mise first: on Linux it provides starship, eza, fzf and zoxide below.
-# Skipped while VS Code reads the environment, so VS Code keeps zprofile's
-# shims, which pick each project's versions.
-if (( $+commands[mise] )) && [[ -z $VSCODE_RESOLVING_ENVIRONMENT ]]; then
-    eval "$(mise activate zsh)"
-    eval "$(mise completion zsh)"
-fi
 
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 
@@ -72,12 +85,12 @@ alias zcp='zmv -C' zln='zmv -L'
 alias e='emacsclient -t'
 alias ec='emacsclient -c'
 
-export GPG_TTY=$(tty)
+export GPG_TTY=$TTY
 
 ################################################################################
 # AWS Vault
 ################################################################################
-(( $+commands[aws-vault] )) && eval "$(aws-vault --completion-script-zsh)"
+# Completion comes from Homebrew's _aws-vault on fpath.
 
 ################################################################################
 # Beam CLI (work machines only)
@@ -98,11 +111,6 @@ function join_by {
     fi
 
 }
-
-if (( $+commands[uv] )); then
-    eval "$(uv generate-shell-completion zsh)"
-    eval "$(uvx --generate-shell-completion zsh)"
-fi
 
 # ################################################################################
 # # fzf
