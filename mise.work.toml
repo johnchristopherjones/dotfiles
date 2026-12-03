@@ -5,7 +5,6 @@
 "~/.local/bin/beam-login.nu" = "bin/work/beam-login.nu"
 
 [bootstrap.packages]
-"brew:aws-vault" = "latest"
 "brew:dekit" = "latest"
 "brew:docker-compose" = "latest"
 "brew:jira-cli" = "latest"
