@@ -203,8 +203,8 @@ tell apart from yours and never touch your 1Password keys.
 
   `SSH_SK_PROVIDER` points `ssh-keygen` at Apple's Secure Enclave module.
   Without it, every Claude commit fails to sign. Remove any
-  `GIT_COMMITTER_NAME` or `GIT_COMMITTER_EMAIL` from `env`: they outrank
-  `[committer]` and would put one email on every account's commits.
+  `GIT_COMMITTER_EMAIL` from `env`. It would put one email on every
+  account's commits.
 
 - **`~/.config/git/claude`:**
 
@@ -213,8 +213,7 @@ tell apart from yours and never touch your 1Password keys.
   signingkey = ~/.ssh/id_ecdsa_sk_rk_claude-signing
 
   [committer]
-  name = Claude (agent)
-  email = <email verified on the default GitHub account>
+  name = Claude (agent)   # no email: it follows user.email, so every account verifies
 
   [gpg]
   format = ssh
@@ -233,9 +232,8 @@ tell apart from yours and never touch your 1Password keys.
   path = ~/.config/git/claude-<alias>
   ```
 
-- **`~/.config/git/claude-<alias>`:** only the parts that differ for that
-  account, `user.signingkey = ~/.ssh/id_ecdsa_sk_rk_claude-signing-<alias>`
-  and `committer.email`.
+- **`~/.config/git/claude-<alias>`:** only
+  `user.signingkey = ~/.ssh/id_ecdsa_sk_rk_claude-signing-<alias>`.
 
 Check: let a Claude Code session make a commit, then confirm that
 `git log -1 --format='%cn'` shows `Claude (agent)` and that GitHub marks the
