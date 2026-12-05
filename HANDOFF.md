@@ -242,13 +242,16 @@ state directory, never in this repo.
 
 ```sh
 cd ~/src/dotfiles                                  # main checkout
-rm mise.toml zsh/init-oh-my-zsh.zsh                # untracked; mise.toml would block the switch
+rm mise.toml zsh/init-oh-my-zsh.zsh                # untracked leftovers
 git restore zsh/zshrc                              # uncommitted compinit fix; the branch has it
 mv gitfiles/mailmap ~/.config/git/mailmap          # then add [mailmap] to ~/.config/git/local
 git fetch origin && git switch worktree-mise-bootstrap
 rm -rf dotbot
-echo 'env = ["work"]' > .miserc.local.toml
-mise trust && mise bootstrap --dry-run
+mv ~/.config/mise ~/dotfiles-backup/mise-config-dir   # the repo's mise/ replaces it; compare first
+ln -s ~/src/dotfiles/mise ~/.config/mise
+echo 'env = ["work"]' > ~/.config/mise/miserc.local.toml
+brew uninstall emacs-plus@32                       # the emacs-plus-app@master cask replaces it
+mise bootstrap --dry-run
 GITHUB_TOKEN=$(gh auth token) mise bootstrap --force-dotfiles
 ```
 

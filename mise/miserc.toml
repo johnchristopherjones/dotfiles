@@ -1,0 +1,4 @@
+# Load config.macos.toml automatically on macOS.
+# Per machine, put `env = ["work"]` or `env = ["personal"]` in miserc.local.toml (gitignored)
+# to load config.work.toml or config.personal.toml.
+auto_env = true

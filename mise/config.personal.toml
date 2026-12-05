@@ -1,7 +1,4 @@
-# Personal machines only. Enable per machine with `env = ["personal"]` in .miserc.local.toml.
-
-[dotfiles]
-"~/.config/mise/conf.d/personal.toml" = "mise/personal.toml"
+# Personal machines only. Enable per machine with `env = ["personal"]` in miserc.local.toml.
 
 [bootstrap.packages]
 "brew:autoconf" = "latest"
@@ -41,3 +38,7 @@
 "mas:1606897889" = "latest"   # Consent-O-Matic
 "mas:1444383602" = "latest"   # Goodnotes
 "mas:360593530" = "latest"    # Notability
+
+[tools]
+node = "latest"
+npm = "latest"

@@ -1,4 +1,6 @@
-# Global mise config, linked to ~/.config/mise/config.toml. Work-only tools: mise/work.toml.
+# Global mise config: this directory is linked to ~/.config/mise.
+# config.macos.toml loads on macOS (auto_env in miserc.toml); config.work.toml and
+# config.personal.toml load where miserc.local.toml sets env = ["work"] or ["personal"].
 [tools]
 python = "3.14"
 uv = "latest"
@@ -22,7 +24,7 @@ zoxide = "latest"
 fzf = "latest"
 usage = "latest"
 container = { version = "latest", os = ["macos"] }
-# Homebrew installs these on macOS (mise.macos.toml); shell and git config expect them everywhere.
+# Homebrew installs these on macOS (config.macos.toml); shell and git config expect them everywhere.
 starship = { version = "latest", os = ["linux"] }
 eza = { version = "latest", os = ["linux"] }
 delta = { version = "latest", os = ["linux"] }
@@ -31,3 +33,27 @@ gh = { version = "latest", os = ["linux"] }
 [settings]
 experimental = true
 idiomatic_version_file_enable_tools = ["ruby"]
+
+[dotfiles]
+"~/.dotfiles" = { source = "..", mode = "symlink" }
+"~/.bashrc" = "../bashrc"
+"~/.zshrc" = "../zsh/zshrc"
+"~/.zshenv" = "../zsh/zshenv"
+"~/.zprofile" = "../zsh/zprofile"
+"~/.zsh" = { source = "../zsh", mode = "symlink" }
+"~/.gitconfig" = "../gitfiles/gitconfig"
+"~/.config/git/ignore" = "../gitfiles/gitignore"
+"~/.config/git/attributes" = "../gitfiles/gitattributes"
+"~/.config/starship.toml" = "../starship.toml"
+"~/.config/rex/init.lua" = "../rex/init.lua"
+"~/.hushlogin" = "../hushlogin"
+"~/.spacemacs" = "../spacemacs"
+
+[bootstrap.hooks]
+# Remove Dotbot-era links into this repo that nothing deploys now. Delete once every machine has bootstrapped.
+post-dotfiles = '''
+for f in ~/.gitignore ~/.gitattributes ~/.gitfiles ~/.screenrc ~/.default-python-packages; do
+  [ -L "$f" ] && case "$(readlink "$f")" in *dotfiles*) rm "$f" ;; esac
+done
+true
+'''

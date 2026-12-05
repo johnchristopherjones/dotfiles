@@ -1,5 +1,5 @@
-# macOS-only bootstrap; loads automatically on macOS (auto_env in .miserc.toml).
-# Work-only packages live in mise.work.toml.
+# macOS-only bootstrap; loads automatically on macOS (auto_env in miserc.toml).
+# Work-only packages live in config.work.toml.
 
 [bootstrap.packages]
 "brew:bat" = "latest"

@@ -1,4 +1,4 @@
 .DS_Store
 *.~undo-tree~
 .vscode/
-.miserc.local.toml
+mise/miserc.local.toml

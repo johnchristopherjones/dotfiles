@@ -1,4 +1,0 @@
-# Personal-only global tools, linked to ~/.config/mise/conf.d/personal.toml by mise.personal.toml.
-[tools]
-node = "latest"
-npm = "latest"

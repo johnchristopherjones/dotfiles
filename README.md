@@ -7,28 +7,27 @@ Linux.
 
 ## Layout
 
+`mise/` is mise's global config directory: `~/.config/mise` is a link to it.
+
 | File | What it sets up |
 |------|-----------------|
-| `mise.toml` | Dotfile symlinks for every machine |
-| `mise.macos.toml` | Homebrew packages and macOS defaults; loads on macOS only |
-| `mise.work.toml` | Work-only packages and tools; loads where `.miserc.local.toml` sets `env = ["work"]` |
-| `mise.personal.toml` | Personal-only packages and tools; loads where `.miserc.local.toml` sets `env = ["personal"]` |
-| `mise/config.toml` | Global mise tools, linked to `~/.config/mise/config.toml` |
-| `mise/work.toml` | Work-only global tools, linked to `~/.config/mise/conf.d/work.toml` |
-| `mise/personal.toml` | Personal-only global tools, linked to `~/.config/mise/conf.d/personal.toml` |
+| `mise/config.toml` | Every machine: global tools and the dotfile symlinks |
+| `mise/config.macos.toml` | Homebrew packages and macOS defaults; loads on macOS only |
+| `mise/config.work.toml` | Work-only packages and tools; loads where `miserc.local.toml` sets `env = ["work"]` |
+| `mise/config.personal.toml` | Personal-only packages and tools; loads where `miserc.local.toml` sets `env = ["personal"]` |
+| `mise/miserc.toml` | Turns on the per-OS files |
+| `mise/miserc.local.toml` | This machine's profile; not in git |
 
-Files without a leading dot are the dotfiles themselves; `mise.toml` says where
-each one goes. Run `mise bootstrap` from the repo directory: `mise -C` does not
-read `.miserc` files, so the macOS and work files would not load.
+Everything outside `mise/` is a dotfile; `mise/config.toml` says where each one
+goes. Because the config is global, `mise bootstrap` works from any directory.
 
 ## New machine
 
 ```sh
 curl https://mise.run | sh
 git clone https://github.com/johnchristopherjones/dotfiles.git ~/src/dotfiles
-cd ~/src/dotfiles
-echo 'env = ["work"]' > .miserc.local.toml   # or ["personal"]; picks the profile
-~/.local/bin/mise trust
+ln -s ~/src/dotfiles/mise ~/.config/mise      # ~/.config/mise must not exist yet
+echo 'env = ["work"]' > ~/.config/mise/miserc.local.toml   # or ["personal"]
 ~/.local/bin/mise bootstrap --dry-run         # preview
 ~/.local/bin/mise bootstrap
 ```
@@ -36,14 +35,17 @@ echo 'env = ["work"]' > .miserc.local.toml   # or ["personal"]; picks the profil
 `mise bootstrap` stops if a file already exists where it wants a symlink.
 Move the file aside, or pass `--force-dotfiles` to replace it.
 
+The dotfile links go through `~/.config/mise` (for example
+`~/.bashrc -> ~/.config/mise/../bashrc`), so they follow the checkout if it moves
+and that one link is updated.
+
 ## Day to day
 
 ```sh
-cd ~/src/dotfiles
 mise bootstrap status            # what differs from the config
 mise bootstrap                   # apply everything
 mise bootstrap --only dotfiles   # just the links
-mise use -g <tool>               # edits mise/config.toml through the symlink
+mise use -g <tool>               # edits mise/config.toml
 ```
 
 ## Machine-local settings
@@ -52,7 +54,7 @@ These stay out of this public repo:
 
 - `~/.config/git/local`: git identity, signing, mailmap, and anything else
   per machine. `gitconfig` includes it.
-- `.miserc.local.toml`: which mise environments this machine loads.
+- `mise/miserc.local.toml`: which mise environments this machine loads.
 
 ## Credits
 
