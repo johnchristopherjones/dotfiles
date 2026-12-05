@@ -12,7 +12,7 @@ zcomp=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions
 zcomp_cache() {  # zcomp_cache <tool> <command that prints its zsh completion>
     local bin=${commands[$1]:A} stamp
     [[ -n $bin && ${commands[$1]} != */mise/shims/* ]] || return 0
-    read -r stamp 2>/dev/null < $zcomp/.$1
+    [[ -r $zcomp/.$1 ]] && read -r stamp < $zcomp/.$1
     [[ -s $zcomp/_$1 && $stamp == $bin ]] || { "${@:2}" >| $zcomp/_$1 && print -r -- $bin >| $zcomp/.$1 }
 }
 zcomp_cache mise mise completion zsh
