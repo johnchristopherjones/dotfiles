@@ -78,17 +78,6 @@ Open a new terminal and check: prompt (starship), `cd` (zoxide), `ll` (eza),
 for the same tools. `whence -p git` must show `/opt/homebrew/bin/git`, and
 `zsh -lc 'whence -p python'` a path under `~/.local/share/mise/shims`.
 
-VS Code settings are not in the repo. Add these to its `settings.json` so that
-tasks and debug sessions start a login shell (and with it the mise shims), and
-Python follows the global mise version:
-
-```json
-"terminal.integrated.automationProfile.osx": { "path": "/bin/zsh", "args": ["--login"] },
-"python.defaultInterpreterPath": "/Users/jcj/.local/share/mise/shims/python",
-```
-
-Then quit VS Code with ⌘Q. It reads the shell environment only when it starts.
-
 ## 4. Local-only git and SSH setup (template)
 
 None of this belongs in the public repo. `gitconfig` includes
@@ -268,8 +257,7 @@ Expect these changes on the work Mac:
 - Global git ignores take effect for the first time.
 - `~/.zprofile` is new. Homebrew's `git` replaces Apple's `/usr/bin/git` in
   every shell, and login shells that skip `zshrc` (VS Code tasks) get mise
-  tools through the shims. Make the VS Code settings change from section 3
-  if it isn't there yet.
+  tools through the shims.
 - `zshrc` no longer sets up `~/perl5` (local::lib). Its `bin` is empty; its
   modules are for Perl 5.34.1.
 - The Finder, Dock and panel defaults that
