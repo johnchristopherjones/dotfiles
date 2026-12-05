@@ -5,7 +5,6 @@
 "brew:bat" = "latest"
 "brew:cmake" = "latest"
 "brew:coreutils" = "latest"
-"brew:d12frosted/emacs-plus/emacs-plus@32" = "latest"
 "brew:duckdb" = "latest"
 "brew:dust" = "latest"
 "brew:eza" = "latest"
@@ -30,7 +29,6 @@
 "brew:jq" = "latest"
 "brew:librespot" = "latest"
 "brew:make" = "latest"
-"brew:mise" = "latest"
 "brew:ncspot" = "latest"
 "brew:nushell" = "latest"
 "brew:oxipng" = "latest"
@@ -45,25 +43,32 @@
 "brew:tectonic" = "latest"
 "brew:terminal-notifier" = "latest"
 "brew:tig" = "latest"
-"brew:tldr" = "latest"
+"brew:tlrc" = "latest"   # not tldr: both install a `tldr` command
 "brew:tmux" = "latest"
 "brew:usage" = "latest"
 "brew:xcodegen" = "latest"
 "brew:xh" = "latest"
-"brew-cask:1password" = "latest"
 "brew-cask:1password-cli" = "latest"
-"brew-cask:claude" = "latest"
 "brew-cask:figma" = "latest"
-"brew-cask:ghostty" = "latest"
-"brew-cask:insomnia" = "latest"
 "brew-cask:iterm2" = "latest"
 "brew-cask:keyboard-maestro" = "latest"
 "brew-cask:obsidian" = "latest"
-"brew-cask:raycast" = "latest"
 "brew-cask:spotify" = "latest"
-"brew-cask:visual-studio-code" = "latest"
-"brew-cask:zed" = "latest"
-"brew-cask:zed-delta" = "latest"
+
+# Emacs comes from a third-party tap whose cask mise cannot evaluate (listing it
+# under packages fails every bootstrap), so Homebrew installs it directly.
+[bootstrap.hooks]
+post-packages = '''
+command -v brew >/dev/null || exit 0
+brew list --cask emacs-plus-app@master >/dev/null 2>&1 && exit 0
+brew trust d12frosted/emacs-plus 2>/dev/null || brew tap d12frosted/emacs-plus
+brew install --cask d12frosted/emacs-plus/emacs-plus-app@master
+'''
+
+# Installed by hand, on purpose; do not add their casks here:
+#   1Password, Claude, Delta, Raycast, Zed
+# (1password-cli is separate and stays brew-managed.)
+# Not used any more: ghostty (Rex), insomnia, visual-studio-code (Zed).
 
 # Finder and Dock pick these up only after they relaunch (log out, or `killall Finder Dock`).
 [bootstrap.macos.defaults]
