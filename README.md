@@ -12,8 +12,10 @@ Linux.
 | `mise.toml` | Dotfile symlinks for every machine |
 | `mise.macos.toml` | Homebrew packages and macOS defaults; loads on macOS only |
 | `mise.work.toml` | Work-only packages and tools; loads where `.miserc.local.toml` sets `env = ["work"]` |
+| `mise.personal.toml` | Personal-only packages and tools; loads where `.miserc.local.toml` sets `env = ["personal"]` |
 | `mise/config.toml` | Global mise tools, linked to `~/.config/mise/config.toml` |
 | `mise/work.toml` | Work-only global tools, linked to `~/.config/mise/conf.d/work.toml` |
+| `mise/personal.toml` | Personal-only global tools, linked to `~/.config/mise/conf.d/personal.toml` |
 
 Files without a leading dot are the dotfiles themselves; `mise.toml` says where
 each one goes. Run `mise bootstrap` from the repo directory: `mise -C` does not
@@ -25,7 +27,7 @@ read `.miserc` files, so the macOS and work files would not load.
 curl https://mise.run | sh
 git clone https://github.com/johnchristopherjones/dotfiles.git ~/src/dotfiles
 cd ~/src/dotfiles
-echo 'env = ["work"]' > .miserc.local.toml   # work machines only
+echo 'env = ["work"]' > .miserc.local.toml   # or ["personal"]; picks the profile
 ~/.local/bin/mise trust
 ~/.local/bin/mise bootstrap --dry-run         # preview
 ~/.local/bin/mise bootstrap

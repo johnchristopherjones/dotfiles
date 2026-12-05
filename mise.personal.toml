@@ -1,0 +1,43 @@
+# Personal machines only. Enable per machine with `env = ["personal"]` in .miserc.local.toml.
+
+[dotfiles]
+"~/.config/mise/conf.d/personal.toml" = "mise/personal.toml"
+
+[bootstrap.packages]
+"brew:autoconf" = "latest"
+"brew:dekit" = "latest"
+"brew:gettext" = "latest"
+"brew:hatch" = "latest"
+"brew:id3lib" = "latest"
+"brew:id3v2" = "latest"
+"brew:just" = "latest"
+"brew:libpng" = "latest"
+"brew:mas" = "latest"
+"brew:poppler" = "latest"
+"brew:ripgrep" = "latest"
+"brew:rsync" = "latest"
+"brew:sdl2-compat" = "latest"
+"brew:sevenzip" = "latest"
+"brew:subversion" = "latest"
+"brew:telnet" = "latest"
+"brew:xz" = "latest"
+"brew:zellij" = "latest"
+"brew-cask:bambu-studio" = "latest"
+"brew-cask:calibre" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:docker-desktop" = "latest"
+"brew-cask:lm-studio" = "latest"
+"brew-cask:minecraft" = "latest"
+"brew-cask:monodraw" = "latest"
+"brew-cask:omnigraffle" = "latest"
+"brew-cask:omnioutliner" = "latest"
+"brew-cask:screenflow" = "latest"
+"brew-cask:shapr3d" = "latest"
+"brew-cask:sony-ps-remote-play" = "latest"
+"brew-cask:steam" = "latest"
+"brew-cask:transmission" = "latest"
+"brew-cask:zoom" = "latest"
+"mas:1091189122" = "latest"   # Bear
+"mas:1606897889" = "latest"   # Consent-O-Matic
+"mas:1444383602" = "latest"   # Goodnotes
+"mas:360593530" = "latest"    # Notability

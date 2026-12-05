@@ -1,3 +1,4 @@
 # Load mise.macos.toml automatically on macOS.
-# Per machine, put `env = ["work"]` in .miserc.local.toml (gitignored) to load mise.work.toml.
+# Per machine, put `env = ["work"]` or `env = ["personal"]` in .miserc.local.toml (gitignored)
+# to load mise.work.toml or mise.personal.toml.
 auto_env = true
