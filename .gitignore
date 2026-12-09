@@ -1,4 +1,10 @@
 .DS_Store
 *.~undo-tree~
 .vscode/
-mise/miserc.local.toml
+# mise/ is ~/.config/mise, where mise and other tools write local files (age.txt, *.local.toml).
+# Track only the config files, so that nothing else can reach this public repo.
+mise/*
+!mise/config.toml
+!mise/config.*.toml
+!mise/miserc.toml
+mise/*.local.toml

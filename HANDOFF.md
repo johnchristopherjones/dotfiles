@@ -249,6 +249,7 @@ git fetch origin && git switch worktree-mise-bootstrap
 rm -rf dotbot
 mv ~/.config/mise ~/dotfiles-backup/mise-config-dir   # the repo's mise/ replaces it; compare first
 ln -s ~/src/dotfiles/mise ~/.config/mise
+mkdir -p ~/.config/sops/age && mv ~/dotfiles-backup/mise-config-dir/age.txt ~/.config/sops/age/keys.txt   # mise/config.toml points sops here
 echo 'env = ["work"]' > ~/.config/mise/miserc.local.toml
 brew uninstall emacs-plus@32                       # the emacs-plus-app@master cask replaces it
 mise bootstrap --dry-run
