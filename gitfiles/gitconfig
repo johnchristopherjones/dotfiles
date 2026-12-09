@@ -65,7 +65,6 @@ pr-clean = "!git for-each-ref refs/heads/pr/* --format='%(refname)' | while read
 [core]
 autocrlf = false
 # attributes and excludes come from git's defaults, ~/.config/git/{attributes,ignore}
-editor = emacsclient -t
 quotepath = false
 # pager = diff-so-fancy | less --tabs=4 -RFX
 pager = delta

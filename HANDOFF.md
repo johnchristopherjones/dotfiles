@@ -240,6 +240,11 @@ state directory, never in this repo.
 
 ## 5. Then the work Mac
 
+First release the branch: git checks out a branch in one worktree only, and
+`~/src/dotfiles.mise-bootstrap` has it. Run
+`git -C ~/src/dotfiles.mise-bootstrap switch --detach`, or remove that worktree.
+Quit Emacs before you start.
+
 ```sh
 cd ~/src/dotfiles                                  # main checkout
 rm mise.toml zsh/init-oh-my-zsh.zsh                # untracked leftovers
@@ -247,11 +252,15 @@ git restore zsh/zshrc                              # uncommitted compinit fix; t
 mv gitfiles/mailmap ~/.config/git/mailmap          # then add [mailmap] to ~/.config/git/local
 git fetch origin && git switch worktree-mise-bootstrap
 rm -rf dotbot
-mv ~/.config/mise ~/dotfiles-backup/mise-config-dir   # the repo's mise/ replaces it; compare first
+mkdir -p ~/dotfiles-backup                         # the mv below fails without it, and ln then links inside ~/.config/mise
+cp -p ~/.config/git/ignore ~/.config/starship.toml ~/dotfiles-backup/   # bootstrap replaces both; the repo's copies match or contain them
+mv ~/.config/mise ~/dotfiles-backup/mise-config-dir   # the repo's mise/ replaces it; its tools and settings are in the repo
 ln -s ~/src/dotfiles/mise ~/.config/mise
 mkdir -p ~/.config/sops/age && mv ~/dotfiles-backup/mise-config-dir/age.txt ~/.config/sops/age/keys.txt   # mise/config.toml points sops here
 echo 'env = ["work"]' > ~/.config/mise/miserc.local.toml
+brew uninstall tldr                                # tlrc replaces it; both install a `tldr` command
 brew uninstall emacs-plus@32                       # the emacs-plus-app@master cask replaces it
+mv /Applications/Emacs.app "/Applications/Emacs Client.app" ~/dotfiles-backup/   # copies of the formula's apps; the cask stops if an Emacs.app is there
 mise bootstrap --dry-run
 GITHUB_TOKEN=$(gh auth token) mise bootstrap --force-dotfiles
 ```

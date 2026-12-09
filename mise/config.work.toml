@@ -30,3 +30,7 @@ terragrunt = "latest"
 sops = "latest"
 node = "20.10.0"
 pnpm = "latest"
+
+[settings.github]
+# Token for private github: tools (beamtech/hub), from gh for the host mise asks about.
+credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
